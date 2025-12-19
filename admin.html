@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - TTV Trias</title>
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body class="bg-gray-100">
+
+    <div id="login-container" class="flex items-center justify-center h-screen">
+        <div class="w-full max-w-md p-8 space-y-6 bg-white rounded-lg shadow-md">
+            <h1 class="text-2xl font-bold text-center text-gray-800">Admin Login</h1>
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <label for="password" class="block text-gray-700 mb-2">Wachtwoord</label>
+                    <input type="password" id="password" name="password" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full flex items-center justify-center gap-2 bg-blue-600 text-white py-3.5 px-6 rounded-lg hover:bg-blue-700 transition-colors duration-200 font-semibold shadow-md hover:shadow-lg text-lg"><i class="ri-login-box-line"></i>Inloggen</button>
+                <p id="login-error" class="text-red-500 text-sm mt-2"></p>
+            </form>
+        </div>
+    </div>
+
+    <div id="dashboard-container" class="hidden p-8">
+        <header class="flex items-center justify-between pb-4 mb-8 border-b">
+            <h1 class="text-3xl font-bold text-gray-800">Admin Dashboard</h1>
+            <div class="flex gap-2">
+                <a href="index.html" class="flex items-center gap-2 px-5 py-3 font-semibold text-white bg-gray-600 rounded-lg hover:bg-gray-700 transition-colors duration-200 shadow-md hover:shadow-lg text-base"><i class="ri-arrow-left-line"></i>Terug naar Website</a>
+                <button id="logout-button" class="flex items-center gap-2 px-5 py-3 font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors duration-200 shadow-md hover:shadow-lg text-base"><i class="ri-logout-box-line"></i>Uitloggen</button>
+            </div>
+        </header>
+
+        <main class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+            <!-- Sectie Contactberichten -->
+            <section class="p-6 bg-white rounded-lg shadow-md lg:col-span-3">
+                <h2 class="mb-4 text-2xl font-bold text-gray-800">Contactberichten</h2>
+                <div id="messages-list" class="space-y-4">
+                    <!-- Berichten worden hier geladen -->
+                </div>
+            </section>
+
+            <!-- Sectie Lidmaatschappen -->
+            <section class="p-6 bg-white rounded-lg shadow-md lg:col-span-3">
+                <h2 class="mb-4 text-2xl font-bold text-gray-800">Lidmaatschap Aanvragen</h2>
+                <div id="memberships-list" class="space-y-4">
+                    <!-- Lidmaatschappen worden hier geladen -->
+                </div>
+            </section>
+
+            <!-- Sectie Sponsoren -->
+            <section class="p-6 bg-white rounded-lg shadow-md lg:col-span-2">
+                <h2 class="mb-4 text-2xl font-bold text-gray-800">Sponsoren Beheren</h2>
+                <div id="sponsors-list">
+                    <!-- Sponsorlijst wordt hier geladen -->
+                </div>
+            </section>
+
+            <!-- Sectie Sponsor Toevoegen/Bewerken -->
+            <aside class="p-6 bg-white rounded-lg shadow-md">
+                <h2 id="sponsor-form-title" class="mb-4 text-2xl font-bold text-gray-800">Sponsor Toevoegen</h2>
+                <form id="sponsor-form" class="space-y-4">
+                    <input type="hidden" id="sponsor-id">
+                    <div>
+                        <label for="sponsor-name" class="block text-sm font-medium text-gray-700">Naam</label>
+                        <input type="text" id="sponsor-name" required class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label for="sponsor-logo" class="block text-sm font-medium text-gray-700">Logo URL</label>
+                        <input type="url" id="sponsor-logo" class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label for="sponsor-url" class="block text-sm font-medium text-gray-700">Website URL</label>
+                        <input type="url" id="sponsor-url" required class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md">
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="submit" class="flex items-center justify-center gap-2 w-full px-5 py-3 font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors duration-200 shadow-md hover:shadow-lg text-base"><i class="ri-check-line"></i>Opslaan</button>
+                        <button type="button" id="cancel-sponsor-edit" class="flex items-center justify-center gap-2 w-full px-5 py-3 font-semibold text-gray-700 bg-gray-300 rounded-lg hover:bg-gray-400 transition-colors duration-200 shadow-md hover:shadow-lg text-base"><i class="ri-close-line"></i>Annuleren</button>
+                    </div>
+                </form>
+            </aside>
+
+            <!-- Sectie Contributies -->
+            <section class="p-6 bg-white rounded-lg shadow-md lg:col-span-2">
+                <h2 class="mb-4 text-2xl font-bold text-gray-800">Contributies Beheren</h2>
+                <div id="contributions-list">
+                    <!-- Contributielijst wordt hier geladen -->
+                </div>
+            </section>
+
+            <!-- Sectie Contributie Toevoegen/Bewerken -->
+            <aside class="p-6 bg-white rounded-lg shadow-md">
+                <h2 id="contribution-form-title" class="mb-4 text-2xl font-bold text-gray-800">Contributie Toevoegen</h2>
+                <form id="contribution-form" class="space-y-4">
+                    <input type="hidden" id="contribution-id">
+                    <div>
+                        <label for="contribution-name" class="block text-sm font-medium text-gray-700">Naam</label>
+                        <input type="text" id="contribution-name" required class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label for="contribution-description" class="block text-sm font-medium text-gray-700">Beschrijving</label>
+                        <textarea id="contribution-description" rows="3" class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md"></textarea>
+                    </div>
+                    <div>
+                        <label for="contribution-price" class="block text-sm font-medium text-gray-700">Prijs (€)</label>
+                        <input type="number" id="contribution-price" step="0.01" required class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label for="contribution-age-group" class="block text-sm font-medium text-gray-700">Leeftijdsgroep</label>
+                        <input type="text" id="contribution-age-group" class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md" placeholder="bijv. 8-12 jaar">
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="submit" class="flex items-center justify-center gap-2 w-full px-5 py-3 font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors duration-200 shadow-md hover:shadow-lg text-base"><i class="ri-check-line"></i>Opslaan</button>
+                        <button type="button" id="cancel-contribution-edit" class="flex items-center justify-center gap-2 w-full px-5 py-3 font-semibold text-gray-700 bg-gray-300 rounded-lg hover:bg-gray-400 transition-colors duration-200 shadow-md hover:shadow-lg text-base"><i class="ri-close-line"></i>Annuleren</button>
+                    </div>
+                </form>
+            </aside>
+
+            <!-- Sectie Trainingsschema -->
+            <section class="p-6 bg-white rounded-lg shadow-md lg:col-span-3">
+                <h2 class="mb-4 text-2xl font-bold text-gray-800">Trainingsschema Beheren</h2>
+                <div id="training-schedule-list" class="mb-6">
+                    <!-- Trainingsschema's worden hier geladen -->
+                </div>
+                <hr class="my-6">
+                <h3 class="mb-4 text-xl font-bold text-gray-800">Trainingsschema Toevoegen</h3>
+                <form id="training-form" class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <input type="hidden" id="training-id">
+                    <div>
+                        <label for="training-day" class="block text-sm font-medium text-gray-700">Dag van de week</label>
+                        <select id="training-day" required class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md">
+                            <option value="">-- Selecteer een dag --</option>
+                            <option value="Maandag">Maandag</option>
+                            <option value="Dinsdag">Dinsdag</option>
+                            <option value="Woensdag">Woensdag</option>
+                            <option value="Donderdag">Donderdag</option>
+                            <option value="Vrijdag">Vrijdag</option>
+                            <option value="Zaterdag">Zaterdag</option>
+                            <option value="Zondag">Zondag</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="training-name" class="block text-sm font-medium text-gray-700">Naam/Type</label>
+                        <input type="text" id="training-name" placeholder="bv. Beginner training" required class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label for="training-start-time" class="block text-sm font-medium text-gray-700">Starttijd</label>
+                        <input type="time" id="training-start-time" required class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label for="training-end-time" class="block text-sm font-medium text-gray-700">Eindtijd</label>
+                        <input type="time" id="training-end-time" required class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="training-location" class="block text-sm font-medium text-gray-700">Locatie</label>
+                        <input type="text" id="training-location" placeholder="bv. Zaal A" class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="training-notes" class="block text-sm font-medium text-gray-700">Opmerkingen</label>
+                        <textarea id="training-notes" rows="2" class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md"></textarea>
+                    </div>
+                    <div class="flex gap-2 md:col-span-2">
+                        <button type="submit" class="flex items-center justify-center gap-2 px-8 py-2 font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors duration-200 shadow-md hover:shadow-lg text-base"><i class="ri-check-line"></i>Schema Opslaan</button>
+                        <button type="button" id="cancel-training-edit" class="flex items-center justify-center gap-2 px-5 py-3 font-semibold text-gray-700 bg-gray-300 rounded-lg hover:bg-gray-400 transition-colors duration-200 shadow-md hover:shadow-lg text-base"><i class="ri-close-line"></i>Annuleren</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Sectie Agenda -->
+            <section class="p-6 bg-white rounded-lg shadow-md lg:col-span-3">
+                <h2 class="mb-4 text-2xl font-bold text-gray-800">Agenda Beheren</h2>
+                <div id="agenda-list" class="mb-6">
+                    <!-- Agendalijst wordt hier geladen -->
+                </div>
+                <hr class="my-6">
+                <h3 id="event-form-title" class="mb-4 text-xl font-bold text-gray-800">Evenement Toevoegen</h3>
+                <form id="event-form" class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <input type="hidden" id="event-id">
+                    <div class="md:col-span-2">
+                        <label for="event-title" class="block text-sm font-medium text-gray-700">Titel</label>
+                        <input type="text" id="event-title" required class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label for="event-date" class="block text-sm font-medium text-gray-700">Datum</label>
+                        <input type="date" id="event-date" required class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label for="event-type" class="block text-sm font-medium text-gray-700">Type</label>
+                        <select id="event-type" required class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md event-type-select">
+                            <option value="">-- Selecteer een categorie --</option>
+                            <option value="competitie" data-color="#3b82f6" class="event-competitie">Competitie</option>
+                            <option value="training" data-color="#10b981" class="event-training">Training</option>
+                            <option value="evenement" data-color="#f59e0b" class="event-evenement">Evenement</option>
+                            <option value="algemeen" data-color="#6366f1" class="event-algemeen">Algemeen</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <div class="flex items-center mb-3">
+                            <input type="checkbox" id="event-all-day" class="mr-2">
+                            <label for="event-all-day" class="text-sm font-medium text-gray-700">Hele dag evenement</label>
+                        </div>
+                    </div>
+                    <div id="time-fields" class="md:col-span-2">
+                        <div>
+                            <label for="event-start-time" class="block text-sm font-medium text-gray-700">Starttijd</label>
+                            <input type="time" id="event-start-time" class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md">
+                        </div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="event-description" class="block text-sm font-medium text-gray-700">Beschrijving</label>
+                        <textarea id="event-description" rows="3" class="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md"></textarea>
+                    </div>
+                    <div class="flex gap-2 md:col-span-2">
+                        <button type="submit" class="flex items-center justify-center gap-2 px-8 py-2 font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors duration-200 shadow-md hover:shadow-lg text-base"><i class="ri-check-line"></i>Evenement Opslaan</button>
+                        <button type="button" id="cancel-event-edit" class="flex items-center justify-center gap-2 px-5 py-3 font-semibold text-gray-700 bg-gray-300 rounded-lg hover:bg-gray-400 transition-colors duration-200 shadow-md hover:shadow-lg text-base"><i class="ri-close-line"></i>Annuleren</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal voor berichtdetails -->
+    <div id="message-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-lg max-w-2xl w-full overflow-hidden flex flex-col relative">
+            <button id="message-modal-close" class="absolute top-4 right-4 text-gray-500 hover:text-primary text-2xl z-10">
+                <i class="ri-close-line"></i>
+            </button>
+            <div id="message-modal-content" class="p-6">
+                <!-- Dynamisch gevuld door JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal voor lidmaatschapdetails -->
+    <div id="membership-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-lg max-w-2xl w-full overflow-hidden flex flex-col relative">
+            <button id="membership-modal-close" class="absolute top-4 right-4 text-gray-500 hover:text-primary text-2xl z-10">
+                <i class="ri-close-line"></i>
+            </button>
+            <div id="membership-modal-content" class="p-6">
+                <!-- Dynamisch gevuld door JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

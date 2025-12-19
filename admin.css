@@ -1,0 +1,100 @@
+@import url('https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css');
+
+body {
+    font-family: 'Open Sans', sans-serif;
+}
+
+:root {
+    --primary-color: #e53e3e;
+}
+
+.bg-primary {
+    background-color: var(--primary-color);
+}
+
+.text-primary {
+    color: var(--primary-color);
+}
+
+.focus\:border-primary:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(229, 62, 62, 0.5);
+}
+
+#cancel-sponsor-edit, #cancel-event-edit {
+    display: none;
+}
+
+#sponsor-form:has(#sponsor-id[value]:not([value=""])) #cancel-sponsor-edit,
+#event-form:has(#event-id[value]:not([value=""])) #cancel-event-edit {
+    display: block;
+}
+/* Event Type Select Styling */
+.event-type-select {
+    background: linear-gradient(135deg, #f3f4f6 0%, #ffffff 100%);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    position: relative;
+    border-radius: 8px;
+    border: 2px solid #e5e7eb;
+}
+
+.event-type-select:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+}
+
+.event-type-select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1), 0 4px 12px rgba(59, 130, 246, 0.2);
+}
+
+/* Option styling */
+.event-type-select option {
+    padding: 12px 8px;
+    margin: 4px 0;
+    font-weight: 500;
+    border-radius: 4px;
+    background-color: white;
+    color: #1f2937;
+}
+
+.event-type-select option[value="competitie"] {
+    background-color: #3b82f6;
+    color: white;
+}
+
+.event-type-select option[value="training"] {
+    background-color: #10b981;
+    color: white;
+}
+
+.event-type-select option[value="evenement"] {
+    background-color: #f59e0b;
+    color: white;
+}
+
+.event-type-select option[value="algemeen"] {
+    background-color: #6366f1;
+    color: white;
+}
+
+/* Drag and Drop Styling */
+.draggable-row {
+    cursor: move;
+    transition: background-color 0.2s ease;
+}
+
+.draggable-row:hover {
+    background-color: #f9fafb;
+}
+
+.draggable-row.dragging {
+    opacity: 0.4;
+}
+
+.drag-over {
+    background-color: #dbeafe !important;
+}
